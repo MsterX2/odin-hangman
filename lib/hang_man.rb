@@ -1,16 +1,34 @@
 require_relative "file_manager"
+require "colorize"
 
 class HangMan
   include FileManager
 
-  def initialize
-    @life = 5
-    @secret_word = ''
+  def initialize(lives, secret_word = get_word)
+    @lives = lives
+    @secret_word = secret_word
+    @letters_states = @secret_word.chars.map { |letter| {:value => letter, :show? => false} }
+    @history = []
+  end
+  
+  def play
+    player_turn
   end
 
-  def play
-    @secret_word = get_word
-    player_turn
+  def show_hud
+    display = ""
+    @letters_states.each do |item|
+      if item[:show?]
+        display += item[:value].green.underline
+      else
+        display += "_"
+      end
+      display += " "
+    end
+
+    puts "lives: #{@lives}"
+    puts "incorrect: #{@history.join(" ")}"
+    display.strip
   end
 
   def get_word
@@ -18,7 +36,8 @@ class HangMan
   end
 
   def player_turn
-    while @life > 0
+    puts show_hud
+    while @lives > 0
       player_try =  get_player_try
       evaluate_player_try(player_try)
     end
@@ -26,14 +45,17 @@ class HangMan
 
   def get_player_try
     puts "type a letter"
-    gets.chomp
+    gets.chomp.downcase
   end
 
   def evaluate_player_try(player_try)
     if @secret_word.include? player_try
-      # show_hidden_letters_gueses
+      @letters_states.each { |item| item[:show?] = true if item[:value] == player_try}
+      puts show_hud
     else
-      @life -= 1   
+      @lives -= 1   
+      @history.push player_try
+      puts show_hud.red
     end
   end
 
