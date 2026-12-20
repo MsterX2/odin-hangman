@@ -40,6 +40,7 @@ class HangMan
     while @lives > 0
       player_try =  get_player_try
       evaluate_player_try(player_try)
+      break unless @letters_states.any? { |item| item[:show?] == false }
     end
   end
 
